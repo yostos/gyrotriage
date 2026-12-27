@@ -119,8 +119,7 @@ For the full algorithm details, see:
 - [docs/concept.md](docs/concept.md) — Concept document (Japanese)
 - [docs/recommendation-algorithm.en.md](docs/recommendation-algorithm.en.md) — Recommendation algorithm (English)
 - [docs/recommendation-algorithm.ja.md](docs/recommendation-algorithm.ja.md) — Recommendation algorithm (Japanese)
-- [docs/adr-004-visual-output.md](docs/adr-004-visual-output.md) — Visual output specification (ADR-004)
-- [docs/architectural-decision.md](docs/architectural-decision.md) — Rust adoption decision (ADR-001)
+- [docs/architectural-decision.md](docs/architectural-decision.md) — Architecture decision records, ADR-001 to ADR-004 (Japanese)
 
 ## Development
 

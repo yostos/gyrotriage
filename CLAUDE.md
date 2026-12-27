@@ -34,10 +34,9 @@ gyrotriage: DJI FPVドローン（Avata/Neo系）のMP4からクォータニオ�
 
 - `docs/spec.md` — 機能仕様書
 - `docs/concept.md` — 構想書
-- `docs/adr-004-visual-output.md` — ADR-004: ビジュアル出力仕様（HUDレイアウト詳細）
-- `docs/architectural-decision.md` — ADR-001: Rust採用
-- `docs/adr-002-single-file-input.md` — ADR-002: 単一ファイル入力
-- `docs/adr-003-no-csv-output.md` — ADR-003: CSV出力不採用
+- `docs/architectural-decision.md` — ADR-001〜004（Rust採用 / 単一ファイル入力 / CSV出力不採用 / ビジュアル出力仕様）
+- `docs/plugin-recommendation-spec.md` — Gyroflow Toolboxプラグイン向け推奨パラメータ仕様（`--style`、未実装）
+- `docs/gyroflow-toolbox-parameters.md` — Gyroflow Toolboxプラグインのパラメータ仕様
 - `docs/telemetry-parser-reference.md` — telemetry-parser技術リファレンス
 - `docs/todo.md` — 未決定事項トラッカー
 - `docs/recommendation-algorithm.ja.md` — 推奨パラメータ算出アルゴリズム（日本語）

@@ -161,7 +161,7 @@ Hint:        Neo/Neo2は4:3で撮影が必要。Avata/Avata2はEISオフ・FOV W
 
 ### グラフィカル出力 --visual / --output-image（v2）
 
-詳細仕様は `docs/adr-004-visual-output.md` を参照。
+詳細仕様は `docs/architectural-decision.md` のADR-004を参照。
 
 1440×900px固定、ダーク背景のPNG画像を生成する。HUDスタイルの2カラムレイアウト:
 
