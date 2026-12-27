@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `--style <STYLE>` option (`cinematic`, `acro`, `freestyle`, `proximity`) to recommend all 13 parameters of the Gyroflow Toolbox plugin for DaVinci Resolve; the chart footer follows the selected style
 
+### Changed
+
+- Update `telemetry-parser` to 0.4 and `base64` to 0.23, and refresh all other dependencies; scores and recommendations are unchanged apart from rounding-level differences in peak velocity
+
+### Security
+
+- Update `serde_json` and `crossbeam-epoch` (transitive) to versions without known vulnerabilities
+
 ## [1.2.0] - 2026-03-07
 
 ### Added
