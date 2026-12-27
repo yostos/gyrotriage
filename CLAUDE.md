@@ -22,6 +22,7 @@ gyrotriage: DJI FPVドローン（Avata/Neo系）のMP4からクォータニオ�
 - `src/analyze.rs` — 解析ロジック（RMS/Peak/軸分解/スコアリング）
 - `src/spectrum.rs` — FFT/PSD周波数解析（rustfft使用）
 - `src/recommend.rs` — PSDベースGyroflow推奨パラメータ算出（5パラメータ）
+- `src/plugin.rs` — `--style` 用のGyroflow Toolboxプラグイン向け推奨パラメータ算出
 - `src/output.rs` — テキスト出力フォーマット
 - `src/chart.rs` — HUDスタイルチャート描画（1440×900 PNG、plotters BitMapBackend）
 - `src/sparkline.rs` — ANSIスパークライン生成
@@ -35,7 +36,7 @@ gyrotriage: DJI FPVドローン（Avata/Neo系）のMP4からクォータニオ�
 - `docs/spec.md` — 機能仕様書
 - `docs/concept.md` — 構想書
 - `docs/architectural-decision.md` — ADR-001〜004（Rust採用 / 単一ファイル入力 / CSV出力不採用 / ビジュアル出力仕様）
-- `docs/plugin-recommendation-spec.md` — Gyroflow Toolboxプラグイン向け推奨パラメータ仕様（`--style`、未実装）
+- `docs/plugin-recommendation-spec.md` — Gyroflow Toolboxプラグイン向け推奨パラメータ仕様（`--style`）
 - `docs/gyroflow-toolbox-parameters.md` — Gyroflow Toolboxプラグインのパラメータ仕様
 - `docs/telemetry-parser-reference.md` — telemetry-parser技術リファレンス
 - `docs/todo.md` — 未決定事項トラッカー
@@ -54,7 +55,7 @@ gyrotriage: DJI FPVドローン（Avata/Neo系）のMP4からクォータニオ�
 ```bash
 cargo build
 cargo run -- <FILE>
-cargo test           # 79 tests
+cargo test           # 86 tests
 cargo clippy         # 0 warnings
 ```
 

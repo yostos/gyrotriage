@@ -4,7 +4,7 @@
 
 - [ ] スコアキャリブレーション: Peak 644°/sはクォータニオン不連続点の可能性がある。外れ値フィルタリングの検討
 - [ ] v3: --html レポート出力
-- [ ] Gyroflow Toolboxプラグイン向け推奨パラメータ対応（`--style` オプション）→ `docs/plugin-recommendation-spec.md` 参照
+- [ ] `--style` の係数・上限・Lens correctionを実写で検証し調整する → `docs/plugin-recommendation-spec.md`
 
 ## 解決済み
 
@@ -18,3 +18,4 @@
 - [x] MVP出力フォーマット → `docs/spec.md`
 - [x] `--visual` グラフ設計 → `docs/architectural-decision.md` ADR-004
 - [x] HUDスタイルレイアウト実装 → `src/chart.rs`
+- [x] Gyroflow Toolboxプラグイン向け推奨パラメータ（`--style`） → `docs/plugin-recommendation-spec.md`、`src/plugin.rs`

@@ -151,13 +151,18 @@ fn estimate_zooming_speed(pitch: &[f64], roll: &[f64], yaw: &[f64], sample_rate_
 /// More stabilization (higher smoothness) on shakier footage requires
 /// more zoom headroom. FPV ideal range is 110-125%.
 fn estimate_zoom_limit(smoothness_pct: f64, rms_velocity: f64) -> f64 {
+    raw_zoom_limit(smoothness_pct, rms_velocity).clamp(105.0, 140.0)
+}
+
+/// Unclamped zoom limit (%); callers apply their own range.
+pub(crate) fn raw_zoom_limit(smoothness_pct: f64, rms_velocity: f64) -> f64 {
     // Base zoom from smoothness: 105% at 15% smoothness, 130% at 50%
     let base = 105.0 + (smoothness_pct - 15.0) * 25.0 / 35.0;
 
     // Additional zoom for high RMS velocity
     let velocity_extra = (rms_velocity / 20.0 * 5.0).min(10.0);
 
-    (base + velocity_extra).clamp(105.0, 140.0)
+    base + velocity_extra
 }
 
 #[cfg(test)]

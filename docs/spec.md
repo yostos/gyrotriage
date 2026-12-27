@@ -71,6 +71,7 @@ gyrotriage <FILE> [OPTIONS]
 | `--sparkline` | `-s` | ANSIスパークラインをテキスト出力に追加 | v2 |
 | `--sixel` | `-x` | Sixelプロトコルを強制（`--visual` と併用） | v2 |
 | `--iterm2` | `-i` | iTerm2プロトコルを強制（`--visual` と併用） | v2 |
+| `--style <STYLE>` | | Gyroflow Toolboxプラグイン向けの推奨パラメータを表示（`cinematic` / `acro` / `freestyle` / `proximity`） | 次期リリース |
 | `--version` | `-V` | バージョン情報を表示 | v1.2 |
 | `--html` | | HTMLレポートファイルを生成 | v3 |
 
@@ -150,6 +151,10 @@ Yaw:         avg=5.6°/s  std=3.1°/s  max=24.4°/s
 Gyroflow:    smoothness=28%  max=0.700s  max@hv=0.100s
              zoom_limit=115%  zooming_speed=4.0s
 ```
+
+### プラグイン向け出力 --style
+
+`--style` 指定時は、スタンドアロン版向けの5パラメータの代わりに、Gyroflow Toolboxプラグインの全13パラメータを表示する。算出方法と出力形式は `docs/plugin-recommendation-spec.md` を参照。
 
 ### モーションデータなしの場合（MVP）
 

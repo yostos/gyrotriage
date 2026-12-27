@@ -13,6 +13,7 @@ use plotters::style::text_anchor::{HPos, Pos, VPos};
 
 use crate::analyze::{AnalysisResult, Level};
 use crate::downsample::{self, AxisSample, Sample};
+use crate::plugin::PluginRecommendation;
 use crate::recommend::Recommendation;
 
 const WIDTH: u32 = 1440;
@@ -64,6 +65,8 @@ pub struct ChartData {
     pub max_smoothness_at_high_velocity_s: f64,
     pub zoom_limit_pct: f64,
     pub zooming_speed_s: f64,
+    /// Set when `--style` is used; replaces the standalone parameters in the footer.
+    pub plugin: Option<PluginRecommendation>,
     pub composite_bins: Vec<f64>,
     pub pitch_bins: Vec<f64>,
     pub roll_bins: Vec<f64>,
@@ -98,6 +101,7 @@ pub fn prepare_data(
         max_smoothness_at_high_velocity_s: rec.max_smoothness_at_high_velocity_s,
         zoom_limit_pct: rec.zoom_limit_pct,
         zooming_speed_s: rec.zooming_speed_s,
+        plugin: None,
         composite_bins: comp_bins.iter().map(|b| b.rms).collect(),
         pitch_bins: axis_bins.iter().map(|b| b.pitch_rms).collect(),
         roll_bins: axis_bins.iter().map(|b| b.roll_rms).collect(),
@@ -503,6 +507,30 @@ fn draw_line_graph(area: &Area, p: &GraphParams) -> Result<(), Box<dyn std::erro
     Ok(())
 }
 
+/// Footer label and the x position and text of each parameter.
+fn footer_text(data: &ChartData) -> (String, Vec<(i32, String)>) {
+    match &data.plugin {
+        Some(p) => (
+            format!("Gyroflow Toolbox ({}):", p.style),
+            vec![
+                (420, format!("smoothness={:.1}", p.smoothness)),
+                (660, format!("zoom_limit={:.1}", p.zoom_limit)),
+                (900, format!("lens_correction={:.0}", p.lens_correction)),
+            ],
+        ),
+        None => (
+            "Recommended Gyroflow parameters:".to_string(),
+            vec![
+                (420, format!("smoothness={:.0}%", data.smoothness_pct)),
+                (600, format!("max={:.3}s", data.max_smoothness_s)),
+                (770, format!("max@hv={:.3}s", data.max_smoothness_at_high_velocity_s)),
+                (990, format!("zoom_limit={:.0}%", data.zoom_limit_pct)),
+                (1170, format!("zooming_speed={:.1}s", data.zooming_speed_s)),
+            ],
+        ),
+    }
+}
+
 fn draw_footer(area: &Area, data: &ChartData) -> Result<(), Box<dyn std::error::Error>> {
     let y = HEIGHT as i32 - FOOTER_H + 8;
 
@@ -517,36 +545,11 @@ fn draw_footer(area: &Area, data: &ChartData) -> Result<(), Box<dyn std::error::
         let font_label = ("monospace", 18).into_font().color(&TEXT_DIM);
         let font_val = ("monospace", 20).into_font().color(&CYAN);
 
-        area.draw(&Text::new(
-            "Recommended Gyroflow parameters:",
-            (30, y + 18),
-            font_label,
-        ))?;
-        area.draw(&Text::new(
-            format!("smoothness={:.0}%", data.smoothness_pct).as_str(),
-            (420, y + 16),
-            font_val.clone(),
-        ))?;
-        area.draw(&Text::new(
-            format!("max={:.3}s", data.max_smoothness_s).as_str(),
-            (600, y + 16),
-            font_val.clone(),
-        ))?;
-        area.draw(&Text::new(
-            format!("max@hv={:.3}s", data.max_smoothness_at_high_velocity_s).as_str(),
-            (770, y + 16),
-            font_val.clone(),
-        ))?;
-        area.draw(&Text::new(
-            format!("zoom_limit={:.0}%", data.zoom_limit_pct).as_str(),
-            (990, y + 16),
-            font_val.clone(),
-        ))?;
-        area.draw(&Text::new(
-            format!("zooming_speed={:.1}s", data.zooming_speed_s).as_str(),
-            (1170, y + 16),
-            font_val,
-        ))?;
+        let (label, params) = footer_text(data);
+        area.draw(&Text::new(label.as_str(), (30, y + 18), font_label))?;
+        for (x, text) in params {
+            area.draw(&Text::new(text.as_str(), (x, y + 16), font_val.clone()))?;
+        }
     }
 
     Ok(())
@@ -742,5 +745,22 @@ mod tests {
         let data = prepare_data("stable.MP4", &result, &rec, &[], &[]);
         let png = render_to_png(&data);
         assert!(png.is_ok());
+    }
+
+    #[test]
+    fn test_footer_uses_plugin_parameters_with_style() {
+        let mut data = make_test_data();
+        assert!(footer_text(&data).0.starts_with("Recommended Gyroflow"));
+
+        data.plugin = Some(PluginRecommendation {
+            style: crate::plugin::FlightStyle::Acro,
+            smoothness: 22.1,
+            zoom_limit: 113.7,
+            lens_correction: 20.0,
+        });
+        let (label, params) = footer_text(&data);
+        assert_eq!(label, "Gyroflow Toolbox (acro):");
+        let texts: Vec<&str> = params.iter().map(|(_, t)| t.as_str()).collect();
+        assert_eq!(texts, ["smoothness=22.1", "zoom_limit=113.7", "lens_correction=20"]);
     }
 }

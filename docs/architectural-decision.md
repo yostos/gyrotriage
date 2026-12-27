@@ -238,6 +238,7 @@ gyrotriage clip.MP4 --sparkline                     # テキスト+スパーク�
 
 - 判定レベルがMODERATE以上（Gyroflow推奨）の場合のみ表示
 - 表示内容: `Recommended Gyroflow parameters: smoothness=XX%  max=X.XXXs  max@hv=X.XXXs  zoom_limit=XXX%  zooming_speed=X.Xs`
+- `--style` 指定時の表示内容: `Gyroflow Toolbox (<style>): smoothness=XX.X  zoom_limit=XXX.X  lens_correction=XX`
 - STABLE/MILDの場合はフッター行を表示しない
 
 ### 配色（Tokyo Night系・寒色基調）

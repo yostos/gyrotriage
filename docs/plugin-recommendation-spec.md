@@ -56,10 +56,10 @@ smoothness = clamp(base × style_factor, 10, 80)
 
 | スタイル | style_factor | 結果レンジ | 理由 |
 |---|---|---|---|
-| cinematic | 1.5 | 22–75% | 安定性最優先。クロップ増を許容 |
+| cinematic | 1.5 | 23–75% | 安定性最優先。クロップ増を許容 |
 | freestyle | 1.0 | 15–50% | バランス。現行と同じ |
-| acro | 0.6 | 9–30% | 追従性重視。動きを残す |
-| proximity | 0.5 | 7–25% | 没入感重視。最小限の補正 |
+| acro | 0.6 | 10–30% | 追従性重視。動きを残す |
+| proximity | 0.5 | 10–25% | 没入感重視。最小限の補正 |
 
 ---
 
@@ -75,7 +75,7 @@ smoothness = clamp(base × style_factor, 10, 80)
 Smoothnessに連動して算出。スタイルによる上限キャップを設ける。
 
 ```
-base = estimate_zoom_limit(smoothness, rms_velocity)   // 現行ロジック
+base = raw_zoom_limit(smoothness, rms_velocity)   // 現行の計算式（105–140%のクランプ前の値）
 zoom_limit = clamp(base, 105, style_max)
 ```
 
@@ -110,33 +110,15 @@ zoom_limit = clamp(base, 105, style_max)
 
 | 項目 | 内容 |
 |---|---|
-| 決定方式 | 分析 × スタイル |
-| 範囲 | 0.0 – 100.0（デフォルト 0.0） |
+| 決定方式 | DJI固定 |
+| 値 | 0.0 |
 
-#### 算出ロジック
-
-ロール軸のRMS角速度から水平ロックの適性を判定し、スタイルと組み合わせて値を決定する。
+水平ロックは Integration method が `None` の場合は動作しない（`docs/gyroflow-toolbox-parameters.md` 参照）。DJI機では `None` を使うため、スタイルによらず0とする。
 
 ```
-roll_rms = AxisStats.roll.avg   // ロール軸の平均角速度
+Horizon lock: 0.0
+  → No effect with Integration method None
 ```
-
-**cinematic の場合:**
-
-| roll_rms | Horizon lock | 理由 |
-|---|---|---|
-| < 5°/s | 100 | 穏やかな飛行。完全水平ロック可能 |
-| 5–15°/s | 50 | 中程度の動き。クロップとのバランス |
-| > 15°/s | 0 + 警告 | 激しい動き。水平ロックはクロップ過大 |
-
-**freestyle の場合:**
-
-| roll_rms | Horizon lock | 理由 |
-|---|---|---|
-| < 5°/s | 50 | 穏やかなら控えめにロック |
-| ≥ 5°/s | 0 | 動きが大きければロックしない |
-
-**acro / proximity:** 常に 0（ロール方向の回転が意図的な表現であるため）
 
 ---
 
@@ -248,13 +230,13 @@ Video speed: 100 (default)
 | 項目 | 内容 |
 |---|---|
 | 決定方式 | DJI固定 |
-| 値 | ON（チェック） |
+| 値 | OFF（プラグインのデフォルト） |
 
-DJI FPVカメラはアナモルフィックレンズではないが、プラグインのデフォルト動作との相互作用を避けるため ON を推奨。
+アナモルフィックレンズのデスクイーズが二重にかかるのを防ぐための設定。DJI FPVカメラはアナモルフィックレンズではないため、変更は不要。
 
 ```
-Disable Gyroflow's stretch: ON
-  → DJI drones do not use anamorphic lenses. Keep enabled.
+Disable Gyroflow's stretch: OFF
+  → DJI: no anamorphic lens
 ```
 
 ---
@@ -282,7 +264,7 @@ Integration method: None
 | Smoothness | 分析 × スタイル | PSD shake ratio + RMS | 係数乗算 | 現行ロジック拡張 |
 | Zoom limit | 分析 × スタイル | Smoothness + RMS | 上限キャップ | 現行ロジック拡張 |
 | Lens correction | スタイル固定 | — | プリセット値 | 好みに依存 |
-| Horizon lock | 分析 × スタイル | ロール軸RMS | スタイル別閾値 | 新規追加 |
+| Horizon lock | DJI固定 | — | — | 0固定（Integration methodがNoneのため） |
 | Horizon roll | ガイダンス | — | — | デフォルト + 説明 |
 | Additional pitch | ガイダンス | — | — | デフォルト + 説明 |
 | Additional yaw | ガイダンス | — | — | デフォルト + 説明 |
@@ -290,7 +272,7 @@ Integration method: None
 | Input rotation | ガイダンス | — | — | デフォルト + 説明 |
 | FOV | ガイダンス | — | — | デフォルト + 説明 |
 | Video speed | ガイダンス | — | — | デフォルト + 説明 |
-| Disable Gyroflow's stretch | DJI固定 | — | — | ON固定 |
+| Disable Gyroflow's stretch | DJI固定 | — | — | OFF固定 |
 | Integration method | DJI固定 | — | — | None固定 |
 
 ---
@@ -312,32 +294,34 @@ Yaw:         avg=5.6°/s  std=3.1°/s  max=24.4°/s
 ---
 Gyroflow Toolbox (cinematic):
   Smoothness:                  42.0
-  Zoom limit:                  135.0
+  Zoom limit:                  127.9
   Lens correction:             100.0
-  Horizon lock:                100.0
-  Horizon roll:                0.0      → Adjust if camera was mounted at an angle
+  Horizon lock:                0.0      → No effect with Integration method None
+  Horizon roll:                0.0      → Only effective with Horizon lock
   Additional pitch:            0.0      → Adjust to correct camera tilt
   Additional yaw:              0.0      → Adjust to correct horizontal alignment
   Video rotation:              0.0      → Use 90/180/270 for orientation change
   Input rotation:              0.0      → Set if DaVinci Resolve auto-rotated the clip
   FOV:                         1.000    → Leave at 1.0 for normal output
   Video speed:                 100      → Match to your timeline speed
-  Disable Gyroflow's stretch:  ON       → DJI: no anamorphic lens
+  Disable Gyroflow's stretch:  OFF      → DJI: no anamorphic lens
   Integration method:          None     → DJI: pre-computed quaternions
 ```
+
+`--visual` / `--output-image` と併用した場合、画像のフッターにもスタイル名と Smoothness / Zoom limit / Lens correction を表示する（スタンドアロン版の5パラメータの代わり。表示条件は現行と同じMODERATE以上）。
 
 ---
 
 ## スタイル別推奨値早見表
 
-分析結果が `RMS=14.4°/s, shake_power_ratio=0.5, roll_rms=3.4°/s` の場合の推奨値例:
+分析結果が `RMS=14.4°/s, shake_power_ratio=0.5`（現行のSmoothness 36.9%）の場合の推奨値例:
 
 | パラメータ | cinematic | freestyle | acro | proximity |
 |---|---|---|---|---|
-| Smoothness | 48.8 | 32.5 | 19.5 | 16.3 |
-| Zoom limit | 140.0 | 125.6 | 118.0 | 115.0 |
+| Smoothness | 55.3 | 36.9 | 22.1 | 18.4 |
+| Zoom limit | 137.4 | 124.2 | 113.7 | 111.1 |
 | Lens correction | 100 | 50 | 20 | 10 |
-| Horizon lock | 100 | 50 | 0 | 0 |
+| Horizon lock | 0 | 0 | 0 | 0 |
 | Horizon roll | 0.0 | 0.0 | 0.0 | 0.0 |
 | Additional pitch | 0.0 | 0.0 | 0.0 | 0.0 |
 | Additional yaw | 0.0 | 0.0 | 0.0 | 0.0 |
@@ -345,7 +329,7 @@ Gyroflow Toolbox (cinematic):
 | Input rotation | 0.0 | 0.0 | 0.0 | 0.0 |
 | FOV | 1.000 | 1.000 | 1.000 | 1.000 |
 | Video speed | 100 | 100 | 100 | 100 |
-| Disable Gyroflow's stretch | ON | ON | ON | ON |
+| Disable Gyroflow's stretch | OFF | OFF | OFF | OFF |
 | Integration method | None | None | None | None |
 
 ---
@@ -370,6 +354,6 @@ Gyroflow Toolbox (cinematic):
 ## 制約と注意事項
 
 - 推奨値はあくまで調整の出発点。最終的なパラメータはGyroflow Toolboxのプレビューで映像を見ながらユーザーが決定する
-- Horizon lockの分析ベース判定はロール軸のRMSのみを使用。ピッチ・ヨーの影響は考慮しない
+- スタイルの係数・上限・Lens correctionの値は実写での検証前の初期値
 - Lens correctionのスタイル固定値はDJI FPV機（広角レンズ）を前提とする
 - DJI固定値（Integration method, Disable Gyroflow's stretch）は他メーカーのカメラには適用不可

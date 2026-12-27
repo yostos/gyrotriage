@@ -16,6 +16,7 @@ Renders futuristic HUD-style graphics directly in your terminal.
   - Max smoothness at high velocity (s)
   - Zoom limit (%)
   - Zooming speed (s)
+- Gyroflow Toolbox (DaVinci Resolve plugin) recommendations per flight style with `--style`
 - HUD-style graphical output (score gauge, radar chart, 4-axis line graphs)
 - Sixel / iTerm2 protocol terminal inline image display
 - ANSI sparkline lightweight visualization
@@ -49,6 +50,9 @@ gyrotriage clip.MP4 --visual --output-image shake.png
 
 # Text output with ANSI sparklines
 gyrotriage clip.MP4 --sparkline
+
+# Parameters for the Gyroflow Toolbox plugin (DaVinci Resolve)
+gyrotriage clip.MP4 --style cinematic
 ```
 
 ### Options
@@ -60,6 +64,7 @@ gyrotriage clip.MP4 --sparkline
 | `--sparkline` | `-s` | Append ANSI sparklines to text output |
 | `--sixel` | `-x` | Force Sixel protocol (use with `--visual`) |
 | `--iterm2` | `-i` | Force iTerm2 protocol (use with `--visual`) |
+| `--style <STYLE>` | | Recommend Gyroflow Toolbox plugin parameters for `cinematic`, `acro`, `freestyle` or `proximity` |
 | `--version` | `-V` | Print version |
 
 ### Output example
@@ -109,6 +114,8 @@ gyrotriage estimates Gyroflow stabilization parameters using FFT/PSD (Power Spec
 | Zoom limit (%) | Derived from smoothness + RMS angular velocity |
 | Zooming speed (s) | Coefficient of variation of rolling RMS angular velocity |
 
+With `--style`, gyrotriage prints all 13 parameters of the Gyroflow Toolbox plugin instead: smoothness and zoom limit are adapted to the flight style, lens correction is a per-style preset, and the rest are fixed values or guidance. Treat them as a starting point; see [docs/plugin-recommendation-spec.md](docs/plugin-recommendation-spec.md) (Japanese).
+
 For the full algorithm details, see:
 - [docs/recommendation-algorithm.en.md](docs/recommendation-algorithm.en.md) (English)
 - [docs/recommendation-algorithm.ja.md](docs/recommendation-algorithm.ja.md) (Japanese)
@@ -125,7 +132,7 @@ For the full algorithm details, see:
 
 ```bash
 cargo build          # Build
-cargo test           # Tests (79 tests)
+cargo test           # Tests (86 tests)
 cargo clippy         # Lint
 cargo run -- <FILE>  # Run
 ```

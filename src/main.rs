@@ -4,6 +4,7 @@ mod downsample;
 mod error;
 mod extract;
 mod output;
+mod plugin;
 mod recommend;
 mod sparkline;
 mod spectrum;
@@ -44,6 +45,10 @@ struct Cli {
     /// Force iTerm2 protocol
     #[arg(short = 'i', long)]
     iterm2: bool,
+
+    /// Recommend Gyroflow Toolbox (DaVinci Resolve plugin) parameters for a flight style
+    #[arg(long, value_enum, value_name = "STYLE")]
+    style: Option<plugin::FlightStyle>,
 }
 
 fn main() {
@@ -66,9 +71,12 @@ fn run(cli: &Cli) -> Result<(), GyroTriageError> {
     let data = extract::extract_quaternions(&cli.file)?;
     let result = analyze::analyze(&data.quaternions);
     let rec = recommend::recommend(&result);
+    let plugin_rec = cli
+        .style
+        .map(|style| plugin::recommend_for_plugin(&rec, result.rms_velocity, style));
 
     // Text output
-    let mut text = output::format_result(&cli.file, &result, &rec);
+    let mut text = output::format_result(&cli.file, &result, &rec, plugin_rec.as_ref());
 
     // Sparkline (only if --visual is not set)
     if cli.sparkline && !cli.visual {
@@ -87,13 +95,14 @@ fn run(cli: &Cli) -> Result<(), GyroTriageError> {
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_else(|| cli.file.to_string_lossy().to_string());
-        let chart_data = chart::prepare_data(
+        let mut chart_data = chart::prepare_data(
             &filename,
             &result,
             &rec,
             &composite_samples,
             &axis_samples,
         );
+        chart_data.plugin = plugin_rec;
 
         if let Some(ref path) = cli.output_image {
             chart::render_to_file(&chart_data, path)
