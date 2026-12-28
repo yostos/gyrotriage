@@ -83,5 +83,5 @@ cargo clippy         # 0 warnings
 ## Git運用ルール
 
 - **mainブランチへの直接更新禁止**
-- developブランチで開発、mainへはPR経由でマージ
-- 現在のブランチ: develop
+- 作業前に `git fetch` し、最新の `origin/main` から機能ブランチを切る
+- mainへは機能ブランチからPR経由でマージし、マージ後はブランチを削除する
