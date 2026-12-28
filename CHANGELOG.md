@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-28
+
 ### Changed
 
 - Update `telemetry-parser` to 0.4 and `base64` to 0.23, and refresh all other dependencies; scores and recommendations are unchanged apart from rounding-level differences in peak velocity
@@ -117,3 +119,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - DJI Avata / Avata 2 (EIS off, FOV Wide)
 - DJI Neo / Neo2 (4:3 aspect ratio)
+
+[Unreleased]: https://github.com/yostos/gyrotriage/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/yostos/gyrotriage/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/yostos/gyrotriage/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/yostos/gyrotriage/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/yostos/gyrotriage/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/yostos/gyrotriage/compare/v1.1.0-rc...v1.2.0
+[1.1.0-rc]: https://github.com/yostos/gyrotriage/compare/v0.1.0...v1.1.0-rc
+[0.1.0]: https://github.com/yostos/gyrotriage/releases/tag/v0.1.0
