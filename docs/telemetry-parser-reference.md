@@ -1,6 +1,6 @@
 # telemetry-parser 技術リファレンス
 
-gyrotraigeプロジェクトに関連する telemetry-parser crate の API・データ型・DJI固有技術情報。
+gyrotriageプロジェクトに関連する telemetry-parser crate の API・データ型・DJI固有技術情報。
 
 ## Public API
 
@@ -10,8 +10,8 @@ gyrotraigeプロジェクトに関連する telemetry-parser crate の API・デ
 
 ```rust
 let mut stream = std::fs::File::open(path)?;
-let filesize = stream.metadata()?.len() as usize;
-let input = Input::from_stream(&mut stream, filesize, "mp4", options)?;
+let filesize = stream.metadata()?.len();  // 0.4からu64
+let input = Input::from_stream(&mut stream, filesize, path, |_progress| {}, cancel_flag)?;
 ```
 
 主要フィールド・メソッド:
@@ -26,7 +26,7 @@ let input = Input::from_stream(&mut stream, filesize, "mp4", options)?;
 ### `InputOptions`
 
 ```rust
-// gyrotraigeではデフォルトで十分
+// gyrotriageではデフォルトで十分（from_stream() は内部でこれを使う）
 InputOptions::default()
 ```
 
@@ -142,7 +142,13 @@ timestamp = frame_timestamp + (index / count) × frame_duration
 - `count`: フレーム内のサンプル数
 - `frame_duration`: フレームの持続時間
 
-単位: マイクロ秒（μs）
+単位: ミリ秒（ms）
+
+### 露光時間の補正（0.4での変更点）
+
+0.2.6は上記の時刻から露光時間の半分を引いていたが、0.4は引かない。DJIのフレーム時刻はシャッター速度が変わるとこの分だけずれるため、補正しないと切り替わりで前後のフレームが重なり、時刻順に並べたときに偽のスパイクが出る（1/50秒と1/100秒の切り替わりで約5ms。テスト映像ではPeakが644→2031°/s）。
+
+`src/extract.rs` の `half_exposure_ms()` が、フレームごとの `GroupId::Exposure` / `TagId::ShutterSpeed` を使って同じ補正を行う。
 
 ## サンプルレート
 
@@ -158,9 +164,6 @@ timestamp = frame_timestamp + (index / count) × frame_duration
 
 | ソース | バージョン | 備考 |
 |---|---|---|
-| crates.io | v0.2.6 | 安定版 |
-| GitHub (git) | v0.3.0相当 | Avata 2 (WA530) 追加サポート |
+| crates.io | v0.4.0 | 本プロジェクトで使用 |
 
 主要依存: `mp4parse`, `prost`（protobufデコード）
-
-本プロジェクトではGit版を使用（Avata 2対応のため）。

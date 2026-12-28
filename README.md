@@ -138,7 +138,7 @@ For the full algorithm details, see:
 
 ```bash
 cargo build          # Build
-cargo test           # Tests (79 tests)
+cargo test           # Tests (95 tests)
 cargo clippy         # Lint
 cargo run -- <FILE>  # Run
 ```

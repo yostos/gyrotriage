@@ -61,7 +61,7 @@ gyrotriage: DJI FPVドローン（Avata/Neo系）のMP4からクォータニオ�
 ```bash
 cargo build
 cargo run -- <FILE>
-cargo test           # 79 tests
+cargo test           # 95 tests
 cargo clippy         # 0 warnings
 ```
 
