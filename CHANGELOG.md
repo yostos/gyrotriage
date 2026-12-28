@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Update `telemetry-parser` to 0.4 and `base64` to 0.23, and refresh all other dependencies; scores and recommendations are unchanged apart from rounding-level differences in peak velocity
+
+### Security
+
+- Update `serde_json` and `crossbeam-epoch` (transitive) to versions without known vulnerabilities
+
 ## [1.4.1] - 2026-06-04
 
 ### Fixed

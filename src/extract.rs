@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
-use telemetry_parser::tags_impl::{GetWithType, GroupId, TagId, TimeQuaternion};
+use telemetry_parser::tags_impl::{GetWithType, GroupId, GroupedTagMap, TagId, TimeQuaternion};
 use telemetry_parser::Input;
 
 use crate::error::GyroTriageError;
@@ -44,7 +44,7 @@ pub fn extract_quaternions(path: &Path) -> Result<ExtractedData, GyroTriageError
             path: path.to_path_buf(),
             source: e.into(),
         })?
-        .len() as usize;
+        .len();
 
     let cancel_flag = Arc::new(AtomicBool::new(false));
     let input = Input::from_stream(&mut file, filesize, path, |_progress| {}, cancel_flag)
@@ -71,7 +71,7 @@ pub fn extract_quaternions(path: &Path) -> Result<ExtractedData, GyroTriageError
             .and_then(|_| {
                 telemetry_parser::util::get_video_metadata(&mut file, filesize).ok()
             })
-            .map(|(_w, _h, fps, _dur)| fps);
+            .map(|metadata| metadata.fps);
         fps.filter(|f| *f > 0.0)
     };
 
@@ -92,7 +92,11 @@ pub fn extract_quaternions(path: &Path) -> Result<ExtractedData, GyroTriageError
         if let Some(ref tag_map) = sample.tag_map {
             if let Some(quat_group) = tag_map.get(&GroupId::Quaternion) {
                 if let Some(quats) = GetWithType::<Vec<TimeQuaternion<f64>>>::get_t(quat_group, TagId::Data) {
-                    all_quaternions.extend_from_slice(quats);
+                    let offset = half_exposure_ms(tag_map);
+                    all_quaternions.extend(quats.iter().map(|q| TimeQuaternion {
+                        t: q.t - offset,
+                        v: q.v,
+                    }));
                 }
             }
         }
@@ -119,6 +123,19 @@ pub fn extract_quaternions(path: &Path) -> Result<ExtractedData, GyroTriageError
         camera_model,
         fps,
     })
+}
+
+/// Half of the frame's exposure time in milliseconds, or 0 if it isn't recorded.
+///
+/// DJI frame timestamps shift by this amount when the shutter speed changes, and
+/// telemetry-parser 0.4 leaves it in the quaternion times. Uncorrected, frames
+/// overlap after a change and sorting interleaves them into false shake spikes.
+fn half_exposure_ms(tag_map: &GroupedTagMap) -> f64 {
+    tag_map
+        .get(&GroupId::Exposure)
+        .and_then(|group| GetWithType::<(u32, u32)>::get_t(group, TagId::ShutterSpeed))
+        .filter(|(_, den)| *den > 0)
+        .map_or(0.0, |&(num, den)| num as f64 / den as f64 * 1000.0 / 2.0)
 }
 
 fn motion_data_hint() -> String {
@@ -162,6 +179,9 @@ mod tests {
         // Verify timestamps are sorted
         for w in data.quaternions.windows(2) {
             assert!(w[0].t <= w[1].t, "Timestamps should be sorted");
+            // The clip changes shutter speed four times; without the exposure
+            // correction each change leaves a gap or an overlap of about 5 ms.
+            assert!(w[1].t - w[0].t < 1.0, "Gap of {} ms at {} ms", w[1].t - w[0].t, w[0].t);
         }
     }
 }
